@@ -11,7 +11,10 @@
 
 **주요 성과**
 * **Planner (계획 · 재계획):** 발화 해석 결과로 검색 · 검증 · 경로 · 예약 등 stage의 실행 순서와 의존 관계를 계획. 결과가 없거나 부족하면 stage 추가(되묻기 포함) · 교체 · 중단 등으로 재계획하고, 모델 계획이 계약을 어기면 규칙 기반 planner로 대체
-* **Gate (입구 가드레일):** 안전 · 응급 · 서비스 범위 밖 요청을 규칙과 경량 분류기로 판정. 분류기는 데이터 정제와 재학습을 반복해 **오탐 20% → 7%** 로 개선 (개발 환경 shadow 검증 중)
+* **Gate (입구 가드레일):** 안전 · 응급 · 서비스 범위 밖 요청을 규칙이 먼저 막고, 규칙이 놓친 표현은 경량 분류기가 판정하는 2단 구조
+  * **모델:** BERT-large 계열 encoder 기반 5-class 분류(정상 / 범위 밖 / 미지원 기능 / 유해 / 위기). 발화 전체와 요구 구절을 쌍으로 입력해, 한 발화에 요구가 여러 개여도 요구별로 판정
+  * **판정 기준:** 정상 요청을 막는 비용이 더 크다고 보고, 실사용 로그의 정상 발화 오탐률을 고정한 뒤 차단 임계값(log-odds)을 결정
+  * **데이터 · 성능:** 약 8만 건 학습셋을 교차 검증으로 정제하고 경계 사례를 보강하며 재학습해 **오탐 20% → 7%**. LLM 기반 분류기(LoRA)와도 비교한 뒤 encoder 유지. vLLM 서빙 p95 약 25ms (개발 환경에서 범위 밖 차단 적용, 나머지 라벨은 shadow 검증 중)
 * **Clarify (되묻기):** 동명 장소, 위치 정보 부족, 검색 결과 없음 등 상황별로 질문과 선택지를 구성하고, 사용자의 답을 다음 턴 계획으로 연결
 * **Aggregate (답변 구성):** 여러 stage의 결과를 모아 무엇을 어떤 순서와 근거로 보여 줄지 결정. 조건을 못 맞췄거나 확인하지 못한 경우 그 사실을 함께 고지
 * **Planner 골든셋 구축:** 실제 발화 기반의 정답 계획 약 1,000건을 멀티턴 · 재계획 상황까지 포함해 구축. 확정 정답을 263 → 797건으로 늘리는 동안 **계획 정확도(인자까지 완전 일치) 약 75% → 91%**
@@ -235,9 +238,6 @@
 
 - linkedin: https://www.linkedin.com/in/junho-m-60a1831b7/
 - paper studies: https://github.com/jonas-jun/AiPapers/issues
-- Chat2Order(side project):
-    - https://chat2order.up.railway.app/ (화면 확인을 위한 account `testuser / testuser123!`)
-    - https://github.com/jonas-jun/chat2order
 - Fin-Aily(side project):
     - https://fin-aily-kr.vercel.app/
     - https://fin-aily-us.vercel.app/
