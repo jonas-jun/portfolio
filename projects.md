@@ -4,8 +4,28 @@
 
 ## 🛠️ Projects
 
-### Planner for Place Agent System
-**2026. 03 -** | `Agentic Workflow` `A2A` `Orchestration` `SFT/DPO` `Guardrail` `LLMOps`
+### Place Agent Phase 3: Plan-Replan 기반 에이전트
+**2026. 11 -** | `Agentic Workflow` `Plan-Replan` `In-Context Learning` `Human-in-the-loop` `SFT/GRPO` `Guardrail`
+
+> **sub-agent 라우팅 중심의 Phase 2를, 한 턴을 stage 단위로 계획(plan)하고 실행 결과에 따라 다시 계획(replan)하는 구조로 전환. 9개 stage 중 Gate · Clarify · Aggregate와 전체 실행을 계획하는 Planner까지 4개 모듈을 담당**
+
+**주요 성과**
+* **Planner (계획 · 재계획):** 발화 해석 결과로 검색 · 검증 · 경로 · 예약 등 stage의 실행 순서와 의존 관계를 계획. 결과가 없거나 부족하면 stage 추가(되묻기 포함) · 교체 · 중단 등으로 재계획하고, 모델 계획이 계약을 어기면 규칙 기반 planner로 대체
+* **Gate (입구 가드레일):** 안전 · 응급 · 서비스 범위 밖 요청을 규칙과 경량 분류기로 판정. 분류기는 데이터 정제와 재학습을 반복해 **오탐 20% → 7%** 로 개선 (개발 환경 shadow 검증 중)
+* **Clarify (되묻기):** 동명 장소, 위치 정보 부족, 검색 결과 없음 등 상황별로 질문과 선택지를 구성하고, 사용자의 답을 다음 턴 계획으로 연결
+* **Aggregate (답변 구성):** 여러 stage의 결과를 모아 무엇을 어떤 순서와 근거로 보여 줄지 결정. 조건을 못 맞췄거나 확인하지 못한 경우 그 사실을 함께 고지
+* **Planner 골든셋 구축:** 실제 발화 기반의 정답 계획 약 1,000건을 멀티턴 · 재계획 상황까지 포함해 구축. 확정 정답을 263 → 797건으로 늘리는 동안 **계획 정확도(인자까지 완전 일치) 약 75% → 91%**
+* **계획 생성 모델 학습 실험:** Qwen4-35B-A3B를 SFT → GRPO로 학습해 ICL 대비 정답 426.75 → 443건으로 개선. 서빙은 ICL을 유지하고, 학습 모델은 주기적 성능 비교에 활용
+* **결함 대응 루프 운영:** 대화 로그에서 결함 재현 → 원인 stage 판별 → 수정 → 골든셋 추가 → 개발 환경 재확인을 반복하며 두 달간 PR 400여 건 머지
+
+**기술 키워드**
+* **LLM + 규칙 하이브리드:** 계획은 모델이 세우고, 계약 검증 · 보정 · 예약 확정처럼 틀리면 안 되는 단계는 규칙이 담당
+* **ICL 최적화:** 예시와 지시문을 골든셋 반복 채점으로 조정, 약 3.4만 토큰 프롬프트의 96% 이상을 prefix cache로 처리해 계획 생성 p50 약 0.5초
+
+---
+
+### Planner for Place Agent System (Phase 2)
+**2026. 03 - 2026. 10** | `Agentic Workflow` `A2A` `Orchestration` `SFT/DPO` `Guardrail` `LLMOps`
 
 > **네이버 플레이스 멀티 에이전트 시스템(A2A)에서 매 턴 "무엇을, 어느 에이전트가, 어떤 순서로" 수행할지 결정하는 오케스트레이션 Planner 모듈을 설계부터 모델 학습·서빙·운영까지 end-to-end 담당**
 
